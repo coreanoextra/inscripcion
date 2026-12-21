@@ -81,6 +81,14 @@
   .grid td.cell:hover { background: #e6e3dc; }
   .grid td.cell.on { background: var(--accent); }
   .grid td.off { background: transparent; }
+  .grid tr td.time.hl, .grid tr.half td.time.hl, .grid thead tr th.hl { color: var(--ink); font-weight: 700; background: #fbefc4; border-radius: 4px; }
+  .grid td.cell.hl:not(.on) { background: #e2ddd2; }
+  .drag-tip { position: fixed; z-index: 50; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; line-height: 1; padding: 7px 10px;
+    border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.18); transform: translate(-50%, -100%); }
+  .drag-tip::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px;
+    border: 5px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+  .drag-tip[hidden] { display: none; }
   .grid tr.half td.time { color: #aaa59b; font-size: 11px; }
   .grid tr.gapline td { height: 10px; padding: 0; }
   .grid tr.gapline td div { border-top: 1px dashed var(--line); margin-top: 4px; }
@@ -191,6 +199,7 @@
       <p class="hint">Arrastra sobre las casillas para marcar <b>todas</b> las franjas en las que podrías tener clase
         (cada casilla = 30 min). Vuelve a arrastrar para borrar. Las horas ya están en <b>tu hora local</b>.</p>
       <div class="gridwrap"><table class="grid" id="grid"></table></div>
+      <div class="drag-tip" id="dragTip" hidden></div>
       <button type="button" class="link clear" id="clearBtn">Borrar todo</button>
       <div class="summary" id="summary"></div>
     </section>
@@ -299,19 +308,18 @@ function renderGrid() {
   const colList = [...cols].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
   const rowList = [...rows].sort((a, b) => a - b);
 
-  let html = '<thead><tr><th class="time"></th>' + colList.map(d => '<th>' + DN[d] + '</th>').join('') + '</tr></thead><tbody>';
+  let html = '<thead><tr><th class="time"></th>' + colList.map((d, ci) => '<th data-c="' + ci + '">' + DN[d] + '</th>').join('') + '</tr></thead><tbody>';
   let prev = null;
   rowList.forEach((m, ri) => {
     if (prev !== null && m - prev > CONFIG.step) {
       html += '<tr class="gapline"><td class="time"></td><td colspan="' + colList.length + '"><div></div></td></tr>';
     }
     const isHalf = m % 60 !== 0 && rows.has(m - 30);
-    html += '<tr class="' + (isHalf ? 'half' : '') + '"><td class="time">' + hhmm(m) + '</td>';
+    html += '<tr class="' + (isHalf ? 'half' : '') + '"><td class="time" data-r="' + ri + '">' + hhmm(m) + '</td>';
     colList.forEach((d, ci) => {
       const key = cells[d + '|' + m];
       html += key
-        ? '<td class="cell' + (selected.has(key) ? ' on' : '') + '" data-k="' + key + '" data-r="' + ri + '" data-c="' + ci +
-          '" title="' + DN[d] + ' ' + hhmm(m) + '"></td>'
+        ? '<td class="cell' + (selected.has(key) ? ' on' : '') + '" data-k="' + key + '" data-r="' + ri + '" data-c="' + ci + '" data-m="' + m + '" data-d="' + DN[d] + '"></td>'
         : '<td class="off"></td>';
     });
     html += '</tr>';
@@ -324,6 +332,29 @@ function renderGrid() {
 
 /* drag to paint a rectangle from the first cell to the current one (mouse + touch) */
 let dragging = false, painting = true, anchor = null, snapshot = null;
+const dragTip = document.getElementById('dragTip');
+function clearHl() { grid.querySelectorAll('.hl').forEach(el => el.classList.remove('hl')); }
+/* Like a calendar: show the time range under the finger/cursor and light up its row and day labels. */
+function showTip(td, e) {
+  const a = dragging ? anchor : td;
+  const r1 = +a.dataset.r, r2 = +td.dataset.r, c1 = +a.dataset.c, c2 = +td.dataset.c;
+  const top = r1 <= r2 ? a : td, bot = r1 <= r2 ? td : a;
+  const left = c1 <= c2 ? a : td, right = c1 <= c2 ? td : a;
+  const days = left.dataset.d === right.dataset.d ? left.dataset.d : left.dataset.d + '–' + right.dataset.d;
+  dragTip.textContent = days + '  ' + hhmm(+top.dataset.m) + ' – ' + hhmm(+bot.dataset.m + CONFIG.step);
+  clearHl();
+  const rMin = Math.min(r1, r2), rMax = Math.max(r1, r2), cMin = Math.min(c1, c2), cMax = Math.max(c1, c2);
+  grid.querySelectorAll('td.time[data-r]').forEach(el => { const r = +el.dataset.r; if (r >= rMin && r <= rMax) el.classList.add('hl'); });
+  grid.querySelectorAll('thead th[data-c]').forEach(el => { const c = +el.dataset.c; if (c >= cMin && c <= cMax) el.classList.add('hl'); });
+  if (!dragging) td.classList.add('hl');
+  dragTip.hidden = false;
+  const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+  const w = dragTip.offsetWidth / 2 + 8;
+  const x = Math.min(Math.max(e.clientX, w), window.innerWidth - w);
+  dragTip.style.left = x + 'px';
+  dragTip.style.top = (e.clientY - (touch ? 46 : 14)) + 'px';
+}
+function hideTip() { dragTip.hidden = true; clearHl(); }
 function paintRect(td) {
   const r1 = +anchor.dataset.r, c1 = +anchor.dataset.c, r2 = +td.dataset.r, c2 = +td.dataset.c;
   const rMin = Math.min(r1, r2), rMax = Math.max(r1, r2), cMin = Math.min(c1, c2), cMax = Math.max(c1, c2);
@@ -344,16 +375,24 @@ grid.addEventListener('pointerdown', e => {
   snapshot = new Set(selected);
   painting = !selected.has(td.dataset.k);
   paintRect(td);
+  showTip(td, e);
 });
 document.addEventListener('pointermove', e => {
-  if (!dragging) return;
   const el = document.elementFromPoint(e.clientX, e.clientY);
   const td = el && el.closest ? el.closest('td.cell') : null;
-  if (td) paintRect(td);
+  if (!dragging) {
+    // mouse hover only: preview which slot you are on
+    if (e.pointerType === 'mouse' && td && grid.contains(td)) showTip(td, e); else if (!dragTip.hidden) hideTip();
+    return;
+  }
+  if (td) { paintRect(td); showTip(td, e); }
 });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => {
   if (dragging) { dragging = false; updateSummary(); }
+  hideTip();
 }));
+grid.addEventListener('pointerleave', e => { if (!dragging && e.pointerType === 'mouse') hideTip(); });
+window.addEventListener('scroll', () => { if (!dragging) hideTip(); }, { passive: true });
 document.getElementById('clearBtn').addEventListener('click', () => { selected.clear(); renderGrid(); });
 
 /* ---------- summary ---------- */
