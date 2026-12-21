@@ -88,10 +88,9 @@
   <section class="card" id="intro">
     <h2>Antes de empezar</h2>
     <ul class="facts">
-      <li>📖 Lectura y 🎧 escucha · <b id="introCount"></b> preguntas como máximo</li>
-      <li>⏱️ Unos 10–15 minutos. Si las preguntas se vuelven muy difíciles, la prueba termina antes.</li>
+      <li>📖 Preguntas de lectura y 🎧 de escucha.</li>
+      <li>⏱️ Entre 5 y 20 minutos, según tu nivel. Si las preguntas se vuelven muy difíciles, la prueba termina antes.</li>
       <li>🔊 Activa el sonido. Puedes escuchar cada audio <b>2 veces</b>.</li>
-      <li>⚠️ Hazla de una vez: si sales o recargas la página, la prueba empieza de nuevo (con otras preguntas).</li>
       <li>🙈 Si no sabes la respuesta, elige <b>"No lo sé"</b>. Así el resultado será más preciso!</li>
     </ul>
     <button class="btn" id="startBtn" type="button">Empezar</button>
@@ -148,7 +147,6 @@ const PER = { read: 2, listen: 2 };  // questions per level block
 const SEEN_KEY = 'coreanoextra-prueba-seen';  // ids already shown on this device, so a retry gets new questions
 let st, blocks;
 const $ = id => document.getElementById(id);
-document.getElementById('introCount').textContent = LEVELS.length * (PER.read + PER.listen);
 
 function seenIds() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) { return []; } }
 function markSeen(id) {
