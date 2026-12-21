@@ -141,6 +141,7 @@
           <option value="2A">Nivel 2A (Intermedio)</option>
           <option value="2B">Nivel 2B (Intermedio)</option>
           <option value="3A">Nivel 3A (Avanzado)</option>
+          <option value="3B">Nivel 3B (Avanzado)</option>
           <option value="4A">Nivel 4A (Avanzado+)</option>
           <option value="No estoy segur@">No estoy segur@ de mi nivel</option>
         </select>
@@ -211,7 +212,7 @@
 </main>
 
 <script>window.APP = (function () { var p = new URLSearchParams(location.search), n = p.get('nivel') || '', s = p.get('prueba') || '';
-  return { url: '', nivel: ['1A','1B','2A','2B','3A','4A'].indexOf(n) >= 0 ? n : '', prueba: /^\d{1,2}\/\d{1,2}$/.test(s) ? s : '' }; })();</script>
+  return { url: '', nivel: ['1A','1B','2A','2B','3A','3B','4A'].indexOf(n) >= 0 ? n : '', prueba: /^\d{1,2}\/\d{1,2}$/.test(s) ? s : '' }; })();</script>
 <script>
 /* Keep in sync with CONFIG in Code.gs */
 const CONFIG = {
@@ -420,7 +421,7 @@ const BACKEND = 'https://script.google.com/macros/s/AKfycbwExlGZVdk5X2kU5WbWs-Va
 const APP = window.APP || { url: '', nivel: '', prueba: '' };
 document.getElementById('testLink').href = 'prueba.html';
 const PRICES = { '1A': '180 EUR (193 USD)', '1B': '180 EUR (193 USD)',
-  '2A': '200 EUR (215 USD)', '2B': '200 EUR (215 USD)', '3A': '200 EUR (215 USD)', '4A': '200 EUR (215 USD)',
+  '2A': '200 EUR (215 USD)', '2B': '200 EUR (215 USD)', '3A': '200 EUR (215 USD)', '3B': '200 EUR (215 USD)', '4A': '200 EUR (215 USD)',
 };
 const nivelSel = document.querySelector('select[name="nivel"]');
 nivelSel.addEventListener('change', () => {
