@@ -41,6 +41,7 @@
   .hint { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
   .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-top: 10px; }
 
+  .extra-note { margin: -6px 4px 12px; padding: 8px 12px; border-radius: 10px; background: #fff4d6; color: #7a5a00; font-size: 13px; }
   .progress { display: flex; align-items: center; gap: 12px; margin: 0 4px 14px; font-size: 13px; color: var(--muted); }
   .bar { flex: 1; height: 6px; border-radius: 6px; background: #ebe8e2; overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
@@ -111,6 +112,7 @@
   <!-- question -->
   <div id="quiz" hidden>
     <div class="progress"><span id="progText"></span><div class="bar"><i id="progBar"></i></div></div>
+    <p class="extra-note" id="extraNote" hidden>➕ Dos preguntas más para confirmar tu nivel.</p>
     <section class="card">
       <span class="kind" id="kind"></span>
       <p class="prompt" id="prompt"></p>
@@ -234,9 +236,13 @@ function show() {
   markSeen(q.id); testing = true;
   $('intro').hidden = true; $('result').hidden = true; $('quiz').hidden = false;
   document.body.classList.add('testing');
-  $('progText').textContent = 'Pregunta ' + (st.i + 1);
+  // numbering restarts for every level: "Pregunta 3 de 5"; the 2 tie-break questions are shown as extra
   const v = st.visits[st.visits.length - 1], first = order().length - v.qs.length;
-  $('progBar').style.width = Math.round(100 * (st.i - first) / v.qs.length) + '%';
+  const base = PER.read + PER.listen, k = st.i - first, isExtra = k >= base;
+  $('progText').textContent = isExtra ? 'Pregunta extra ' + (k - base + 1) + ' de ' + (v.qs.length - base)
+                                      : 'Pregunta ' + (k + 1) + ' de ' + base;
+  $('progBar').style.width = Math.round(100 * (isExtra ? (k - base) / (v.qs.length - base) : k / base)) + '%';
+  $('extraNote').hidden = !isExtra;
   $('kind').textContent = q.kind === 'listen' ? '🎧 Escucha' : '📖 Lectura';
   $('passage').hidden = !q.passage; $('passage').textContent = q.passage || '';
   const [ko, es] = q.prompt.split('\n');
