@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso Regular (enero 2027) · Coreanoextra</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --ink: #1c1b19; --muted: #77736c; --faint: #a9a49b; --card: #fff;
+    --line: #e7e4de; --field: #fbfaf8; --accent: #e9b72f; --accent-soft: #fbf1d3; --red: #b3372f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  .head { padding: 0 4px 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 12px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--accent); border-radius: 2px; }
+  .head h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+  .head p { margin: 0; color: #4a4741; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 24px;
+    margin-bottom: 16px; box-shadow: 0 1px 2px rgba(28,27,25,.04); }
+  .card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 650; letter-spacing: -.005em; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 22px; }
+  .card label:last-of-type { margin-bottom: 0; }
+  label small, .hint { display: block; font-weight: 400; color: var(--muted); font-size: 14px; margin-top: 2px; line-height: 1.5; }
+  input, select, textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; font: inherit; font-size: 16px;
+    color: var(--ink); font-weight: 400; border: 1px solid var(--line); border-radius: 10px; background: var(--field);
+    transition: border-color .15s, box-shadow .15s, background .15s; -webkit-appearance: none; appearance: none; }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(28,27,25,.07); }
+  textarea { resize: vertical; min-height: 110px; }
+  .invalid { border-color: var(--red) !important; }
+  .ferr { display: block; margin-top: 6px; color: var(--red); font-size: 14px; font-weight: 600; }
+  .info { margin: 14px 0 0; padding: 18px 18px 14px; border-radius: 12px; background: var(--field);
+    border: 1px solid var(--line); font-size: 14px; line-height: 1.55; color: #4a4741; }
+  .info h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; color: var(--ink); }
+  .info h3 + * { margin-top: 0; }
+  .info ul { margin: 0 0 16px; padding-left: 18px; }
+  .info li { margin-bottom: 4px; }
+  .info p { margin: 0 0 10px; }
+  .info dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; }
+  .info dt { font-weight: 600; color: var(--ink); }
+  .info dd { margin: 0; }
+  .info #infoPrice { color: var(--ink); }
+  .info .note { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .unsure p { margin: 0 0 14px; }
+  .testbtn { display: block; text-align: center; padding: 14px 16px; border-radius: 10px; background: var(--ink); color: #fff;
+    font-size: 15px; font-weight: 600; text-decoration: none; }
+  .testbtn:hover { background: #33312d; }
+  .recommended { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: #fbf3d9; font-size: 14px; color: var(--ink); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .tzbox { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 14px 0 6px; padding: 10px 14px;
+    border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .tzbox strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .tzbox select { flex-basis: 100%; margin-top: 6px; }
+  .link { border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-color: var(--faint); font: inherit; font-size: 14px; cursor: pointer; padding: 0 2px; }
+  .link:hover { text-decoration-color: var(--ink); }
+
+  .gridwrap { overflow-x: auto; margin: 14px -4px 0; padding: 0 4px; }
+  table.grid { border-collapse: separate; border-spacing: 3px; width: 100%; user-select: none; -webkit-user-select: none; }
+  .grid thead th:not(.time) { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); padding: 0 0 6px; }
+  .grid th.time, .grid td.time { width: 50px; text-align: right; padding-right: 8px; font-size: 12px;
+    color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .grid td.cell { height: 22px; border-radius: 5px; background: #f0eee9; cursor: pointer; touch-action: none; transition: background .08s; }
+  .grid td.cell:hover { background: #e6e3dc; }
+  .grid td.cell.on { background: var(--accent); }
+  .grid td.off { background: transparent; }
+  .grid tr.half td.time { color: #aaa59b; font-size: 11px; }
+  .grid tr.gapline td { height: 10px; padding: 0; }
+  .grid tr.gapline td div { border-top: 1px dashed var(--line); margin-top: 4px; }
+
+  .summary { margin-top: 16px; font-size: 14px; }
+  .summary:not(:empty) { padding-top: 14px; border-top: 1px solid var(--line); }
+  .summary b { display: block; margin-top: 8px; font-weight: 600; }
+  .summary b:first-child { margin-top: 0; }
+  .summary ul { margin: 2px 0 0; padding-left: 18px; color: #4a4741; }
+  .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.5em; margin: 4px 4px 10px; }
+  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: .02em; line-height: 1; cursor: pointer;
+    transition: background .15s, transform .1s; }
+  .btn:hover { background: #33312d; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .clear { margin-top: 10px; }
+  .done { text-align: center; padding: 44px 28px; }
+  .done h2 { font-size: 22px; margin-bottom: 14px; }
+  .done p { margin: 0 0 14px; color: #4a4741; word-break: keep-all; }
+  .done .hint { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  @media (max-width: 480px) {
+    .wrap { padding: 32px 14px 48px; }
+    .head h1 { font-size: 26px; }
+    .card { padding: 22px 18px 20px; border-radius: 14px; }
+    .grid th.time, .grid td.time { width: 42px; font-size: 11px; padding-right: 4px; }
+    .grid td.cell { height: 20px; }
+    table.grid { border-spacing: 2px; }
+    .info { padding: 16px 14px 12px; }
+    .info dl { grid-template-columns: 1fr; gap: 0; }
+    .info dt { margin-top: 8px; }
+    .info dt:first-child { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <p class="eyebrow">Coreanoextra</p>
+    <h1>Curso Regular (enero 2027)</h1>
+    <p>Reserva ya el curso al que quieres unirte! 😃<br>
+      Una vez que el curso esté confirmado, te mandaré la info de pago para confirmar la inscripción! 🥰</p>
+  </header>
+
+  <form id="f" novalidate>
+    <section class="card">
+      <label>Email *
+        <input name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" required>
+      </label>
+      <label>Déjame tu nombre 😃 *
+        <input name="nombre" maxlength="100" autocomplete="name" required>
+      </label>
+      <label>Déjame tu cuenta de Instagram (*importante para contactarte luego) *
+        <small>Puedes escribir tu usuario o pegar el enlace de tu perfil
+          (en Instagram: tu perfil → ⋯ → Copiar enlace del perfil).</small>
+        <input name="instagram" maxlength="200" placeholder="@tu_cuenta" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+      </label>
+      <label>A qué nivel quieres inscribirte? *
+        <select name="nivel" required>
+          <option value="">Elige un nivel</option>
+          <option value="1A">Nivel 1A (Básico)</option>
+          <option value="1B">Nivel 1B (Básico)</option>
+          <option value="2A">Nivel 2A (Intermedio)</option>
+          <option value="2B">Nivel 2B (Intermedio)</option>
+          <option value="3A">Nivel 3A (Avanzado)</option>
+          <option value="4A">Nivel 4A (Avanzado+)</option>
+          <option value="No estoy segur@">No estoy segur@ de mi nivel</option>
+        </select>
+      </label>
+      <div class="info unsure" id="unsure" hidden>
+        <h3>🤔 No estás segur@ de tu nivel?</h3>
+        <p>Haz esta prueba corta de lectura y escucha (unos 15 minutos). Al terminar, te diré qué nivel te recomiendo
+          y podrás volver aquí para terminar la inscripción. Lo que ya has escrito se queda guardado! 😊</p>
+        <a class="testbtn" id="testLink">Hacer la prueba de nivel →</a>
+      </div>
+      <p class="recommended" id="recommended" hidden></p>
+      <div class="info" id="info" hidden>
+        <h3>🧑‍💻 Modalidad del curso 📓</h3>
+        <ul>
+          <li><b>Clase grupal por Zoom</b> 👨🏻‍💻 (mín. 3 personas)</li>
+          <li>El curso puede que no se abra si no se llega al mínimo de inscritos.</li>
+          <li>En el caso de que no puedas asistir a la clase, recibirás la clase grabada para recuperarla. 😀</li>
+          <li>Todos vamos a tener la cámara y el micrófono encendidos durante las clases, porque vamos a leer y
+            practicar mucho juntos. Es un curso súper interactivo! 🗣️🔥</li>
+        </ul>
+        <h3>⏰ Horario y precio 💳</h3>
+        <p>El curso consta de <b>10 lecciones</b> en <b>5 semanas</b>.</p>
+        <dl>
+          <dt>Horario</dt><dd>Dos lecciones a la semana (cada lección dura 60 minutos).
+            El horario se determinará con los alumnos interesados.</dd>
+          <dt>Inscripción</dt><dd>Abierta hasta el 29 de diciembre</dd>
+          <dt>Inicio</dt><dd>En enero, en cuanto se confirme el horario</dd>
+          <dt>Precio</dt><dd><b id="infoPrice"></b><br>por Bizum/Revolut/Wise · Material incluido</dd>
+        </dl>
+        <p class="note">* Para los alumnos que quieran seguir con el mismo libro, abriré el siguiente ciclo cuando acabemos este!</p>
+      </div>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+
+    <section class="card">
+      <h2>Déjame tu horario disponible (franja)! ⏰</h2>
+      <div class="tzbox">
+        Tu zona horaria: <strong id="tzName">…</strong>
+        <button type="button" class="link" id="tzChange">cambiar</button>
+        <select id="tzSelect" hidden aria-label="Zona horaria"></select>
+      </div>
+      <p class="hint">Arrastra sobre las casillas para marcar <b>todas</b> las franjas en las que podrías tener clase
+        (cada casilla = 30 min). Vuelve a arrastrar para borrar. Las horas ya están en <b>tu hora local</b>.</p>
+      <div class="gridwrap"><table class="grid" id="grid"></table></div>
+      <button type="button" class="link clear" id="clearBtn">Borrar todo</button>
+      <div class="summary" id="summary"></div>
+    </section>
+
+    <section class="card">
+      <label>No dudes en contarme cómo has estudiado coreano! 😄 *
+        <small>(Tu nivel actual de coreano. Cuanto más detalle incluyas, mejor!)</small>
+        <textarea name="experiencia" rows="4" maxlength="1900" required></textarea>
+      </label>
+    </section>
+
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit" class="btn" id="submitBtn">Enviar</button>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <h2>✅ Inscripción completada!</h2>
+    <p>Muchas gracias por cubrir los datos! 🥰<br>
+      Cuando recoja los horarios el día 29 de diciembre, te avisaré por md (IG) o por correo!
+      Espero verte en el curso! 감사합니다! ♥️</p>
+    <p class="hint">Te he mandado un resumen de tu inscripción a <b id="doneEmail"></b>.
+      (Si no lo ves, mira en spam o promociones.)</p>
+  </section>
+</main>
+
+<script>window.APP = (function () { var p = new URLSearchParams(location.search), n = p.get('nivel') || '', s = p.get('prueba') || '';
+  return { url: '', nivel: ['1A','1B','2A','2B','3A','4A'].indexOf(n) >= 0 ? n : '', prueba: /^\d{1,2}\/\d{1,2}$/.test(s) ? s : '' }; })();</script>
+<script>
+/* Keep in sync with CONFIG in Code.gs */
+const CONFIG = {
+  days: [1, 2, 3, 4, 5],        // 0=Dom 1=Lun ... 6=Sáb (Spain time)
+  start: 10 * 60,               // 10:00 Spain
+  end: 23 * 60,                 // 23:00 Spain (last class ends)
+  step: 30,
+  spainTz: 'Europe/Madrid',
+  refMonday: [2027, 0, 11],     // a Monday during the course: used for DST-correct conversion
+};
+const DN = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const pad = n => String(n).padStart(2, '0');
+const hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+
+/* ---------- time zone helpers (no libraries) ---------- */
+const fmtCache = {};
+function parts(tz, ts) {
+  const f = fmtCache[tz] || (fmtCache[tz] = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  const p = {};
+  f.formatToParts(new Date(ts)).forEach(x => { p[x.type] = x.value; });
+  return { y: +p.year, mo: +p.month, d: +p.day, h: (+p.hour) % 24, mi: +p.minute, s: +p.second };
+}
+function offsetMin(tz, ts) {
+  const p = parts(tz, ts);
+  return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - ts) / 60000);
+}
+function zonedToUtc(tz, y, mo, d, minutes) {
+  const guess = Date.UTC(y, mo, d, 0, minutes);
+  let ts = guess - offsetMin(tz, guess) * 60000;
+  const o2 = offsetMin(tz, ts);
+  ts = guess - o2 * 60000;
+  return ts;
+}
+function local(tz, ts) {
+  const p = parts(tz, ts);
+  return { dow: new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay(), min: p.h * 60 + p.mi };
+}
+function utcLabel(tz) {
+  const ts = zonedToUtc(CONFIG.spainTz, CONFIG.refMonday[0], CONFIG.refMonday[1], CONFIG.refMonday[2], 12 * 60);
+  const o = offsetMin(tz, ts);
+  const sign = o < 0 ? '−' : '+';
+  const a = Math.abs(o);
+  return 'UTC' + sign + Math.floor(a / 60) + (a % 60 ? ':' + pad(a % 60) : '');
+}
+function tzPretty(tz) {
+  const city = tz.split('/').pop().replace(/_/g, ' ');
+  return city + ' (' + utcLabel(tz) + ')';
+}
+
+/* ---------- slots (defined in Spain time) ---------- */
+const SLOTS = [];
+CONFIG.days.forEach(dow => {
+  const dayOffset = (dow + 6) % 7; // Monday = 0
+  for (let m = CONFIG.start; m <= CONFIG.end - CONFIG.step; m += CONFIG.step) {
+    const ts = zonedToUtc(CONFIG.spainTz, CONFIG.refMonday[0], CONFIG.refMonday[1], CONFIG.refMonday[2] + dayOffset, m);
+    SLOTS.push({ key: dow + '-' + m, dow, min: m, ts });
+  }
+});
+const SLOT_BY_KEY = {};
+SLOTS.forEach(s => { SLOT_BY_KEY[s.key] = s; });
+
+let tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
+const selected = new Set();
+
+/* ---------- grid ---------- */
+const grid = document.getElementById('grid');
+function renderGrid() {
+  const cells = {};
+  const cols = new Set();
+  const rows = new Set();
+  SLOTS.forEach(s => {
+    const l = local(tz, s.ts);
+    cells[l.dow + '|' + l.min] = s.key;
+    cols.add(l.dow);
+    rows.add(l.min);
+  });
+  const colList = [...cols].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const rowList = [...rows].sort((a, b) => a - b);
+
+  let html = '<thead><tr><th class="time"></th>' + colList.map(d => '<th>' + DN[d] + '</th>').join('') + '</tr></thead><tbody>';
+  let prev = null;
+  rowList.forEach((m, ri) => {
+    if (prev !== null && m - prev > CONFIG.step) {
+      html += '<tr class="gapline"><td class="time"></td><td colspan="' + colList.length + '"><div></div></td></tr>';
+    }
+    const isHalf = m % 60 !== 0 && rows.has(m - 30);
+    html += '<tr class="' + (isHalf ? 'half' : '') + '"><td class="time">' + hhmm(m) + '</td>';
+    colList.forEach((d, ci) => {
+      const key = cells[d + '|' + m];
+      html += key
+        ? '<td class="cell' + (selected.has(key) ? ' on' : '') + '" data-k="' + key + '" data-r="' + ri + '" data-c="' + ci +
+          '" title="' + DN[d] + ' ' + hhmm(m) + '"></td>'
+        : '<td class="off"></td>';
+    });
+    html += '</tr>';
+    prev = m;
+  });
+  grid.innerHTML = html + '</tbody>';
+  document.getElementById('tzName').textContent = tzPretty(tz);
+  updateSummary();
+}
+
+/* drag to paint a rectangle from the first cell to the current one (mouse + touch) */
+let dragging = false, painting = true, anchor = null, snapshot = null;
+function paintRect(td) {
+  const r1 = +anchor.dataset.r, c1 = +anchor.dataset.c, r2 = +td.dataset.r, c2 = +td.dataset.c;
+  const rMin = Math.min(r1, r2), rMax = Math.max(r1, r2), cMin = Math.min(c1, c2), cMax = Math.max(c1, c2);
+  grid.querySelectorAll('td.cell').forEach(cell => {
+    const r = +cell.dataset.r, c = +cell.dataset.c, k = cell.dataset.k;
+    const inside = r >= rMin && r <= rMax && c >= cMin && c <= cMax;
+    const on = inside ? painting : snapshot.has(k);
+    if (on) selected.add(k); else selected.delete(k);
+    cell.classList.toggle('on', on);
+  });
+}
+grid.addEventListener('pointerdown', e => {
+  const td = e.target.closest('td.cell');
+  if (!td) return;
+  e.preventDefault();
+  dragging = true;
+  anchor = td;
+  snapshot = new Set(selected);
+  painting = !selected.has(td.dataset.k);
+  paintRect(td);
+});
+document.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const td = el && el.closest ? el.closest('td.cell') : null;
+  if (td) paintRect(td);
+});
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => {
+  if (dragging) { dragging = false; updateSummary(); }
+}));
+document.getElementById('clearBtn').addEventListener('click', () => { selected.clear(); renderGrid(); });
+
+/* ---------- summary ---------- */
+function selectedSlots() {
+  return [...selected].map(k => SLOT_BY_KEY[k]).filter(Boolean).sort((a, b) => a.ts - b.ts);
+}
+function rangesIn(zone) {
+  const out = [];
+  let cur = null;
+  selectedSlots().forEach(s => {
+    if (cur && s.ts === cur.endTs) { cur.endTs = s.ts + CONFIG.step * 60000; }
+    else { if (cur) out.push(cur); cur = { startTs: s.ts, endTs: s.ts + CONFIG.step * 60000 }; }
+  });
+  if (cur) out.push(cur);
+  return out.map(r => {
+    const a = local(zone, r.startTs), b = local(zone, r.endTs);
+    return DN[a.dow] + ' ' + hhmm(a.min) + '–' + (b.dow !== a.dow && b.min !== 0 ? DN[b.dow] + ' ' : '') + hhmm(b.min);
+  });
+}
+function iniciosSpain() {
+  return selectedSlots()
+    .filter(s => selected.has(s.dow + '-' + (s.min + CONFIG.step)))
+    .map(s => DN[s.dow] + ' ' + hhmm(s.min));
+}
+function updateSummary() {
+  saveDraft();
+  const gridErr = document.getElementById('summary').nextElementSibling;
+  if (selected.size && gridErr && gridErr.classList.contains('ferr')) gridErr.remove();
+  const box = document.getElementById('summary');
+  if (!selected.size) { box.innerHTML = '<span class="hint">Todavía no has marcado ninguna franja.</span>'; return; }
+  const li = arr => '<ul>' + arr.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  let html = '<b>Has marcado (tu hora):</b>' + li(rangesIn(tz));
+  if (offsetMin(tz, SLOTS[0].ts) !== offsetMin(CONFIG.spainTz, SLOTS[0].ts)) {
+    html += '<b>En hora de España:</b>' + li(rangesIn(CONFIG.spainTz));
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- time zone picker ---------- */
+const tzSelect = document.getElementById('tzSelect');
+document.getElementById('tzChange').addEventListener('click', () => {
+  if (!tzSelect.options.length) {
+    const common = ['Europe/Madrid', 'Atlantic/Canary', 'America/Mexico_City', 'America/Bogota', 'America/Lima',
+      'America/Santiago', 'America/Argentina/Buenos_Aires', 'America/Caracas', 'America/New_York',
+      'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Seoul'];
+    let all = [];
+    try { all = Intl.supportedValuesOf('timeZone'); } catch (e) { all = common; }
+    const list = common.concat(all.filter(z => common.indexOf(z) < 0));
+    if (list.indexOf(tz) < 0) list.unshift(tz);
+    tzSelect.innerHTML = list.map(z => '<option value="' + z + '">' + z.replace(/_/g, ' ') + '</option>').join('');
+  }
+  tzSelect.value = tz;
+  tzSelect.hidden = !tzSelect.hidden;
+});
+tzSelect.addEventListener('change', () => { tz = tzSelect.value; renderGrid(); });
+
+const DRAFT_KEY = 'coreanoextra-inscripcion-' + CONFIG.refMonday.join('-');
+const DRAFT_FIELDS = ['email', 'nivel', 'nombre', 'instagram', 'experiencia'];
+let draftReady = false;
+function saveDraft() {
+  if (!draftReady) return;
+  const d = { slots: [...selected], tz };
+  DRAFT_FIELDS.forEach(n => { d[n] = document.getElementById('f').elements[n].value; });
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (_) {}
+}
+
+/* course info under the level select */
+/* values the server puts in (see doGet): the page's own address and the level test result, if any */
+const BACKEND = 'https://script.google.com/macros/s/AKfycbwExlGZVdk5X2kU5WbWs-Vau5Wlmj2tC1j1n4yxuXBtTfIqCMRtdefMOZN7ke9I3FnG/exec';
+const APP = window.APP || { url: '', nivel: '', prueba: '' };
+document.getElementById('testLink').href = 'prueba.html';
+const PRICES = { '1A': '180 EUR (193 USD)', '1B': '180 EUR (193 USD)',
+  '2A': '200 EUR (215 USD)', '2B': '200 EUR (215 USD)', '3A': '200 EUR (215 USD)', '4A': '200 EUR (215 USD)',
+};
+const nivelSel = document.querySelector('select[name="nivel"]');
+nivelSel.addEventListener('change', () => {
+  const price = PRICES[nivelSel.value];
+  document.getElementById('info').hidden = !price;
+  document.getElementById('unsure').hidden = nivelSel.value !== 'No estoy segur@';
+  if (price) document.getElementById('infoPrice').textContent = 'Nivel ' + nivelSel.value + ' → ' + price;
+});
+
+/* "instagram.com/abc/?igsh=..", "@abc", "abc " → "@abc" */
+function normalizeIg(s) {
+  s = (s || '').trim();
+  const m = s.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+  if (m) s = m[1];
+  s = s.replace(/^@+/, '').replace(/\s+/g, '');
+  return s ? '@' + s : '';
+}
+
+/* ---------- submit ---------- */
+const form = document.getElementById('f');
+const err = document.getElementById('err');
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  err.textContent = '';
+  const v = name => (form.elements[name].value || '').trim();
+  const fail = (msg, name) => {
+    err.textContent = msg;
+    if (!name) {
+      const fe = document.createElement('span');
+      fe.className = 'ferr'; fe.textContent = msg;
+      document.getElementById('summary').insertAdjacentElement('afterend', fe);
+      document.getElementById('grid').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    const el = form.elements[name];
+    el.classList.add('invalid');
+    const fe = document.createElement('span');
+    fe.className = 'ferr'; fe.textContent = msg;
+    el.insertAdjacentElement('afterend', fe);
+    el.focus();
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  form.querySelectorAll('.ferr').forEach(x => x.remove());
+  form.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return fail('El email no es válido.', 'email');
+  if (!v('nombre')) return fail('Falta tu nombre.', 'nombre');
+  if (!v('instagram')) return fail('Falta tu cuenta de Instagram.', 'instagram');
+  if (!v('nivel')) return fail('Elige un nivel.', 'nivel');
+  if (!v('experiencia')) return fail('Cuéntame un poco cómo has estudiado coreano.', 'experiencia');
+  if (!iniciosSpain().length) return fail('Marca en el horario al menos una franja de 1 hora (2 casillas seguidas).');
+
+  const payload = {
+    nombre: v('nombre'), email: v('email'), instagram: normalizeIg(v('instagram')),
+    nivel: v('nivel'), experiencia: v('experiencia'), website: v('website'),
+    prueba: APP.prueba || '',
+    tzName: tz,
+    tz: tz + ' (' + utcLabel(tz) + ')',
+    slots: [...selected],
+    localRanges: rangesIn(tz).join('\n'),
+  };
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  const ok = () => {
+    form.hidden = true;
+    document.getElementById('doneEmail').textContent = payload.email;
+    document.getElementById('done').hidden = false;
+    window.scrollTo(0, 0);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  };
+  const bad = e2 => {
+    btn.disabled = false; btn.textContent = 'Enviar';
+    fail((e2 && e2.message ? e2.message : 'No se pudo enviar.') + ' Si el problema sigue, escríbeme por DM en Instagram.');
+  };
+  if (/^https?:$/.test(location.protocol)) {
+    // saved by the Apps Script backend (Notion + confirmation email)
+    fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json())
+      .then(j => j && j.ok ? ok() : bad(new Error(j && j.error)))
+      .catch(() => bad(new Error('No se pudo enviar. Revisa tu conexión a internet.')));
+  } else {
+    // local preview without Apps Script
+    window.__lastPayload = payload;
+    console.log('PREVIEW payload', payload);
+    setTimeout(ok, 400);
+  }
+});
+
+/* draft autosave: keeps what the student typed if the in-app browser is closed (stays on their phone only) */
+function restoreDraft() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) {}
+  if (!d) return;
+  DRAFT_FIELDS.forEach(n => { if (d[n]) form.elements[n].value = d[n]; });
+  (d.slots || []).forEach(k => { if (SLOT_BY_KEY[k]) selected.add(k); });
+  if (d.tz) tz = d.tz;
+  nivelSel.dispatchEvent(new Event('change'));
+}
+form.addEventListener('input', saveDraft);
+form.addEventListener('input', e => {
+  if (!e.target.classList.contains('invalid')) return;
+  e.target.classList.remove('invalid');
+  const n = e.target.nextElementSibling;
+  if (n && n.classList.contains('ferr')) n.remove();
+});
+form.addEventListener('change', saveDraft);
+restoreDraft();
+if (APP.nivel && PRICES[APP.nivel]) {
+  nivelSel.value = APP.nivel;
+  nivelSel.dispatchEvent(new Event('change'));
+  const r = document.getElementById('recommended');
+  r.textContent = '✅ Según tu prueba de nivel (' + APP.prueba + '), te recomiendo el Nivel ' + APP.nivel + '.';
+  r.hidden = false;
+}
+draftReady = true;
+renderGrid();
+</script>
+</body>
+</html>
