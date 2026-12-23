@@ -224,6 +224,7 @@ function advance() {
     if (ex.length) { v.qs.push(...ex); v.extra = true; return; }
   }
   const c = v.idx, passed = ok >= (v.extra ? R.passExtra : R.pass);
+  st.last = { lv: LEVELS[c], ok, total: v.qs.length };   // shown on the screen between sets
   st.pass[c] = passed;
   if (passed) {
     if (st.pass[c + 1] === false) st.done = LEVELS[c + 1];
@@ -231,7 +232,7 @@ function advance() {
     else st.ask = c + 1;   // let the student choose: try the next level or stop here
   } else {
     if (c === 0 || st.pass[c - 1] === true) st.done = LEVELS[c];
-    else openLevel(c - 1);
+    else st.down = c - 1;   // show this set's score first, then the lower level
   }
 }
 function evaluate() {
@@ -251,8 +252,20 @@ function showAsk() {
   const prev = LEVELS[st.ask - 1], next = LEVELS[st.ask];
   $('quiz').hidden = true; $('result').hidden = true; $('intro').hidden = true; $('ask').hidden = false;
   $('askTitle').textContent = '✅ Has superado el nivel ' + prev;
-  $('askText').textContent = 'Quieres probar el siguiente nivel (' + next + ')? Son ' + (rule(st.ask).read + rule(st.ask).listen) + ' preguntas más.';
+  $('askText').innerHTML = 'Resultado del ' + prev + ': <b>' + st.last.ok + ' / ' + st.last.total + '</b> correctas.<br>' +
+    'Quieres probar el siguiente nivel (' + next + ')? Son ' + (rule(st.ask).read + rule(st.ask).listen) + ' preguntas más.';
   $('askGo').textContent = 'Sí, seguir con el ' + next + ' →';
+  $('askStop').hidden = false;
+  window.scrollTo(0, 0);
+}
+function showDown() {
+  const next = LEVELS[st.down];
+  $('quiz').hidden = true; $('result').hidden = true; $('intro').hidden = true; $('ask').hidden = false;
+  $('askTitle').textContent = '📋 Nivel ' + st.last.lv + ': ' + st.last.ok + ' / ' + st.last.total + ' correctas';
+  $('askText').innerHTML = 'Este nivel todavía es un poco alto para ti. Vamos a probar el <b>' + next + '</b> para encontrar tu nivel exacto. ' +
+    'Son ' + (rule(st.down).read + rule(st.down).listen) + ' preguntas.';
+  $('askGo').textContent = 'Seguir con el ' + next + ' →';
+  $('askStop').hidden = true;
   window.scrollTo(0, 0);
 }
 function show() {
@@ -260,6 +273,7 @@ function show() {
   const list = order();
   if (r.finished) { $('ask').hidden = true; return showResult(r); }
   if (st.ask != null) return showAsk();
+  if (st.down != null) return showDown();
   $('ask').hidden = true;
   if (st.i >= list.length) st.i = Math.max(0, list.findIndex(x => !(x.id in st.answers)));
   const q = list[st.i];
@@ -323,7 +337,9 @@ $('playBtn').onclick = () => {
 };
 
 $('nextBtn').onclick = () => { st.i++; if (st.i >= order().length) advance(); show(); };
-$('askGo').onclick = () => { openLevel(st.ask); st.ask = null; show(); };
+$('askGo').onclick = () => {
+  if (st.down != null) { openLevel(st.down); st.down = null; } else { openLevel(st.ask); st.ask = null; }
+  show(); };
 $('askStop').onclick = () => { st.done = LEVELS[st.ask]; st.ask = null; show(); };
 document.querySelectorAll('[data-start]').forEach(b => { b.onclick = () => { newAttempt(+b.dataset.start); show(); }; });
 $('againBtn').onclick = () => {
