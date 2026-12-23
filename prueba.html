@@ -268,7 +268,9 @@ function showDown() {
   $('askStop').hidden = true;
   window.scrollTo(0, 0);
 }
+function stopAudio() { if (audioEl) { audioEl.onended = audioEl.onerror = null; audioEl.pause(); audioEl = null; } }
 function show() {
+  stopAudio();   // any screen change (next question, set-result screen, final result) stops the clip
   const r = evaluate();
   const list = order();
   if (r.finished) { $('ask').hidden = true; return showResult(r); }
