@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tus avisos · Coreanoextra</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --ink: #1c1b19; --muted: #77736c; --faint: #a9a49b; --card: #fff;
+    --line: #e7e4de; --field: #fbfaf8; --accent: #e9b72f; --accent-soft: #fbf1d3; --red: #b3372f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: .02em; line-height: 1; cursor: pointer;
+    transition: background .15s, transform .1s; }
+  .btn:hover { background: #33312d; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .wrap { max-width: 520px; min-height: 100vh; min-height: 100svh; display: grid; align-content: center; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 40px 28px; text-align: center; }
+  .card h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; text-wrap: balance; }
+  .card p { margin: 0 0 24px; color: #4a4741; text-wrap: balance; }
+  .card p:last-child { margin: 0; }
+  .card a { color: var(--ink); text-underline-offset: 3px; }
+  #err { color: var(--red); font-size: 14px; font-weight: 600; margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<main class="wrap"><section class="card" aria-live="polite">
+  <h1 id="t"></h1>
+  <p id="m"></p>
+  <button class="btn" id="b" type="button"></button>
+  <p id="err" role="alert" hidden></p>
+  <p id="otro" style="margin-top:22px;font-size:14px" hidden><a href="aviso.html">Apuntarme otra vez a los avisos</a></p>
+</section></main>
+<script>
+/* gestion.html#proxima.<id>.<signature> or #baja.<id>.<signature>, from the emails (Envio.gs).
+   A button is needed because mail scanners open links by themselves. */
+const BACKEND = 'https://script.google.com/macros/s/AKfycbwExlGZVdk5X2kU5WbWs-Vau5Wlmj2tC1j1n4yxuXBtTfIqCMRtdefMOZN7ke9I3FnG/exec';
+const T = {
+  proxima: ['Esta vez no puedes? No pasa nada! 😊', 'Te aviso encantado cuando abra el próximo Curso Regular.', 'Sí, avísame 🔔',
+    'Genial, cuento contigo! 🥰', 'Te escribiré en cuanto abran las próximas inscripciones. Espero verte en clase! 감사합니다! ♥️'],
+  baja: ['Quieres dejar de recibir mis avisos?', 'Si me lo confirmas, ya no te escribiré cuando abra un curso.', 'Darme de baja',
+    'Siento que te vayas 🥹', 'Muchas gracias por tu interés! Si más adelante te apetece hacer el curso conmigo, vuelve cuando quieras y apúntate otra vez! 😄'],
+};
+const $ = id => document.getElementById(id);
+const [accion, id, k] = location.hash.slice(1).split('.');
+const t = T[accion];
+if (!t || !id) { $('t').textContent = 'El enlace no es válido'; $('m').textContent = 'Ábrelo otra vez desde el email.'; $('b').hidden = true; }
+else {
+  $('t').textContent = t[0]; $('m').textContent = t[1]; $('b').textContent = t[2];
+  const ok = () => { $('t').textContent = t[3]; $('m').textContent = t[4]; $('b').hidden = true; $('err').hidden = true; $('otro').hidden = accion !== 'baja'; };
+  const bad = () => { $('b').disabled = false; $('b').textContent = t[2]; $('err').hidden = false;
+    $('err').textContent = 'No se pudo guardar. Inténtalo otra vez o responde al email y lo hago yo.'; };
+  $('b').onclick = () => {
+    if (id === 'demo') return ok();   // links of the test mail change nothing
+    $('b').disabled = true; $('b').textContent = 'Un momento…';
+    fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'gestion', accion, id, k }) })
+      .then(r => r.json()).then(j => j && j.ok ? ok() : bad()).catch(bad);
+  };
+}
+</script>
+</body>
+</html>

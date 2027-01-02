@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>모집 메일 보내기 · Coreanoextra</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --ink: #1c1b19; --muted: #77736c; --faint: #a9a49b; --card: #fff;
+    --line: #e7e4de; --field: #fbfaf8; --accent: #e9b72f; --accent-soft: #fbf1d3; --red: #b3372f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: .02em; line-height: 1; cursor: pointer;
+    transition: background .15s, transform .1s; }
+  .btn:hover { background: #33312d; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .wrap { max-width: 1040px; }
+  h1 { margin: 0 0 20px; font-size: 28px; line-height: 1.25; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .box h2 { margin: 0 0 12px; font-size: 16px; }
+  .cols { display: grid; gap: 16px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 20px; }
+  dt { color: var(--muted); } dd { margin: 0; font-weight: 600; }
+  .alt { background: var(--field); color: var(--ink); border: 1px solid var(--line); margin-top: 10px; }
+  .alt:hover { background: #f1efea; }
+  #msg { margin: 14px 0 0; font-weight: 600; word-break: keep-all; }
+  iframe { width: 100%; height: 640px; border: 0; background: #fff; }
+  @media (min-width: 860px) { .cols { grid-template-columns: 380px 1fr; align-items: start; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>모집 메일 보내기</h1>
+  <p id="load">불러오는 중…</p>
+  <div class="cols" id="ui" hidden>
+    <section class="box">
+      <dl><dt>모집</dt><dd id="d1"></dd><dt>수업 시작</dt><dd id="d2"></dd><dt>받을 사람</dt><dd id="d3"></dd><dt>이미 보냄</dt><dd id="d4"></dd></dl>
+      <button class="btn" id="send" type="button"></button>
+      <button class="btn alt" id="test" type="button">나에게 시험 메일 보내기</button>
+      <p id="msg" role="status"></p>
+    </section>
+    <section class="box"><h2>학생이 받을 메일</h2><iframe id="v" title="메일 미리보기" sandbox></iframe></section>
+  </div>
+</main>
+<script>
+/* Private page: envio.html#<key>. The key is checked by submitPanel_ in Envio.gs; without it this page can do nothing. */
+const BACKEND = 'https://script.google.com/macros/s/AKfycbwExlGZVdk5X2kU5WbWs-Vau5Wlmj2tC1j1n4yxuXBtTfIqCMRtdefMOZN7ke9I3FnG/exec';
+const $ = id => document.getElementById(id), key = location.hash.slice(1);
+const pedir = (accion, mas) => fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  body: JSON.stringify(Object.assign({ tipo: 'panel', accion, key }, mas)) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j; });
+const f = iso => Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8)) + '일';
+let e;
+function pintar(j) {
+  e = j;
+  $('load').hidden = true; $('ui').hidden = false;
+  $('d1').textContent = f(j.ciclo.abre) + ' ~ ' + f(j.ciclo.cierra);
+  $('d2').textContent = f(j.ciclo.inicio) + ' 주';
+  $('d3').textContent = j.faltan + '명'; $('d4').textContent = j.enviados + '명';
+  const n = Math.min(j.faltan, j.cupo);
+  $('send').disabled = !j.abierto || !n;
+  $('send').textContent = !j.abierto ? f(j.ciclo.abre) + '부터 보낼 수 있어요' : !j.faltan ? '모두 보냈어요' : !n ? '오늘은 더 보낼 수 없어요' : n + '명에게 보내기';
+  if (j.abierto && j.faltan > j.cupo) $('msg').textContent = '하루에 보낼 수 있는 수가 정해져 있어서, 오늘은 ' + j.cupo + '명까지 보낼 수 있어요. 나머지는 내일 다시 눌러 주세요.';
+  $('v').srcdoc = j.vista;
+}
+const cargar = () => pedir('estado').then(pintar).catch(x => { $('load').hidden = false; $('load').textContent = x.message || '불러오지 못했어요.'; });
+$('send').onclick = () => {
+  if (!confirm(Math.min(e.faltan, e.cupo) + '명에게 모집 메일을 보낼까요? 보낸 메일은 취소할 수 없어요.')) return;
+  $('send').disabled = $('test').disabled = true; $('msg').textContent = '보내는 중이에요. 몇 분 걸릴 수 있어요. 창을 닫지 마세요.';
+  let fin;
+  pedir('enviar', { ciclo: e.ciclo.inicio })
+    .then(j => { fin = j.enviados + '명에게 보냈어요.' + (j.fallos ? ' ' + j.fallos + '명은 보내지 못했어요.' : '') + (j.faltan ? ' ' + j.faltan + '명이 남았어요.' : ''); })
+    .catch(x => { fin = (x.message || '연결이 끊겼어요.') + ' 위의 "이미 보냄" 숫자를 확인해 주세요. 다시 눌러도 같은 사람에게 두 번 가지 않아요.'; })
+    .then(cargar).then(() => { $('test').disabled = false; $('msg').textContent = fin; });
+};
+$('test').onclick = () => {
+  $('test').disabled = true; $('msg').textContent = '보내는 중…';
+  pedir('prueba').then(() => { $('msg').textContent = 'Coreanoextra 메일함으로 보냈어요.'; })
+    .catch(x => { $('msg').textContent = x.message || '보내지 못했어요.'; }).then(() => { $('test').disabled = false; });
+};
+if (key) cargar(); else $('load').textContent = '메일로 받은 링크로 열어 주세요.';
+</script>
+</body>
+</html>
