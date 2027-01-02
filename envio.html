@@ -52,9 +52,12 @@
   </div>
 </main>
 <script>
-/* Private page: envio.html#<key>. The key is checked by submitPanel_ in Envio.gs; without it this page can do nothing. */
+/* Private page. The key is checked by submitPanel_ in Envio.gs; without it this page can do nothing.
+   envio.html#<key> opens it once per browser; after that the browser remembers the key and plain envio.html works (link in Notion and in the app). */
 const BACKEND = 'https://script.google.com/macros/s/AKfycbwExlGZVdk5X2kU5WbWs-Vau5Wlmj2tC1j1n4yxuXBtTfIqCMRtdefMOZN7ke9I3FnG/exec';
-const $ = id => document.getElementById(id), key = location.hash.slice(1);
+const $ = id => document.getElementById(id), LLAVE = 'coreanoextra-envio';
+const guardada = () => { try { return localStorage.getItem(LLAVE) || ''; } catch (_) { return ''; } };
+const key = location.hash.slice(1) || guardada();
 const pedir = (accion, mas) => fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
   body: JSON.stringify(Object.assign({ tipo: 'panel', accion, key }, mas)) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j; });
 const f = iso => Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8)) + '일';
@@ -71,7 +74,10 @@ function pintar(j) {
   if (j.abierto && j.faltan > j.cupo) $('msg').textContent = '하루에 보낼 수 있는 수가 정해져 있어서, 오늘은 ' + j.cupo + '명까지 보낼 수 있어요. 나머지는 내일 다시 눌러 주세요.';
   $('v').srcdoc = j.vista;
 }
-const cargar = () => pedir('estado').then(pintar).catch(x => { $('load').hidden = false; $('load').textContent = x.message || '불러오지 못했어요.'; });
+const cargar = () => pedir('estado').then(j => {
+  try { localStorage.setItem(LLAVE, key); history.replaceState(null, '', location.pathname); } catch (_) {}
+  pintar(j);
+}).catch(x => { $('load').hidden = false; $('load').textContent = x.message || '불러오지 못했어요.'; });
 $('send').onclick = () => {
   if (!confirm(Math.min(e.faltan, e.cupo) + '명에게 모집 메일을 보낼까요? 보낸 메일은 취소할 수 없어요.')) return;
   $('send').disabled = $('test').disabled = true; $('msg').textContent = '보내는 중이에요. 몇 분 걸릴 수 있어요. 창을 닫지 마세요.';
@@ -86,7 +92,7 @@ $('test').onclick = () => {
   pedir('prueba').then(() => { $('msg').textContent = 'Coreanoextra 메일함으로 보냈어요.'; })
     .catch(x => { $('msg').textContent = x.message || '보내지 못했어요.'; }).then(() => { $('test').disabled = false; });
 };
-if (key) cargar(); else $('load').textContent = '메일로 받은 링크로 열어 주세요.';
+if (key) cargar(); else $('load').textContent = '이 기기에서는 처음이에요. Coreanoextra 메일함에 있는 "보내기 화면" 링크를 한 번만 열어 주세요. 그다음부터는 바로 열려요.';
 </script>
 </body>
 </html>
