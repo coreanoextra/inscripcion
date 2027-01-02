@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avísame del próximo Curso Regular · Coreanoextra</title>
+<meta name="description" content="Déjame tu email y te aviso cuando abran las inscripciones del Curso Regular de coreano.">
+<meta property="og:title" content="Avísame del próximo Curso Regular · Coreanoextra">
+<meta property="og:description" content="Déjame tu email y te aviso cuando abran las inscripciones.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coreanoextra.github.io/inscripcion/aviso.html">
+<style>
+  :root {
+    --bg: #f6f5f2; --ink: #1c1b19; --muted: #77736c; --faint: #a9a49b; --card: #fff;
+    --line: #e7e4de; --field: #fbfaf8; --accent: #e9b72f; --accent-soft: #fbf1d3; --red: #b3372f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  .head { padding: 0 4px 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 12px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--accent); border-radius: 2px; }
+  .head h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+  .head p { margin: 0; color: #4a4741; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 24px;
+    margin-bottom: 16px; box-shadow: 0 1px 2px rgba(28,27,25,.04); }
+  .card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 650; letter-spacing: -.005em; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 22px; }
+  .card label:last-of-type { margin-bottom: 0; }
+  label small, .hint { display: block; font-weight: 400; color: var(--muted); font-size: 14px; margin-top: 2px; line-height: 1.5; }
+  input, select, textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; font: inherit; font-size: 16px;
+    color: var(--ink); font-weight: 400; border: 1px solid var(--line); border-radius: 10px; background: var(--field);
+    transition: border-color .15s, box-shadow .15s, background .15s; -webkit-appearance: none; appearance: none; }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(28,27,25,.07); }
+  textarea { resize: vertical; min-height: 110px; }
+  .invalid { border-color: var(--red) !important; }
+  .ferr { display: block; margin-top: 6px; color: var(--red); font-size: 14px; font-weight: 600; }
+  .link { border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-color: var(--faint); font: inherit; font-size: 14px; cursor: pointer; padding: 0 2px; }
+  .link:hover { text-decoration-color: var(--ink); }
+
+  .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.5em; margin: 4px 4px 10px; }
+  .btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: .02em; line-height: 1; cursor: pointer;
+    transition: background .15s, transform .1s; }
+  .btn:hover { background: #33312d; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .done { text-align: center; padding: 44px 28px; }
+  .done h2 { font-size: 22px; margin-bottom: 14px; }
+  .done p { margin: 0 0 14px; color: #4a4741; word-break: keep-all; }
+  .done .hint { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; padding: 0; border-radius: 6px; background: #fff; cursor: pointer; }
+  input[type="checkbox"]:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.5l3.4 3.4L15 7'/%3E%3C/svg%3E") center/100%; border-color: var(--ink); }
+  .card label.agree { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 14px; font-weight: 400; line-height: 1.5; color: #4a4741; cursor: pointer; }
+  .agree input { margin-top: 1px; }
+  .card label.agree { padding-top: 18px; border-top: 1px solid var(--line); }
+  .head .eyebrow { margin-bottom: 14px; }
+  .count { margin-top: 20px; }
+  .head .count p { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .count div { display: grid; grid-template-columns: repeat(4, minmax(0, 76px)); gap: 8px; }
+  .count span { padding: 10px 4px 8px; border-radius: 12px; background: var(--ink); color: #d9d5cc; text-align: center; font-size: 12px; line-height: 1.3; }
+  .count b { display: block; color: #fff; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .testbtn { display: block; margin: -12px 0 22px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft);
+    color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; }
+  .testbtn:hover { background: #f8e8b8; }
+  .recommended { margin: -6px 0 22px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+  .next { margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: var(--accent-soft); }
+  .next h2 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }
+  .next dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 15px; }
+  .next dt { color: #6b6353; }
+  .next dd { margin: 0; font-weight: 600; }
+  .next a { color: var(--ink); text-underline-offset: 3px; }
+  .head .next p:not(.eyebrow) { margin: 8px 0 0; font-size: 14px; color: #6b6353; }
+  .facts { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+  .facts li { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  @media (min-width: 860px) {
+    .wrap { max-width: 1080px; min-height: 100vh; padding: 48px 40px; display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 56px; align-items: center; }
+    .head { margin: 0; padding: 0; border: 0; }
+    .head h1 { font-size: 40px; line-height: 1.15; margin-bottom: 18px; }
+    .head > p:not(.eyebrow) { font-size: 18px; }
+    .facts { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 28px; font-size: 16px; }
+    .facts li { padding: 0; border: 0; background: none; }
+    .card { padding: 32px; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 32px 14px 48px; }
+    .head h1 { font-size: 26px; }
+    .card { padding: 22px 18px 20px; border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <p class="eyebrow">Coreanoextra</p>
+    <h1>Te aviso cuando abra el próximo Curso Regular&nbsp;🔔</h1>
+    <p>Déjame tu email y te escribo en cuanto abran las inscripciones!&nbsp;😃</p>
+    <div class="count" id="count" role="timer" aria-live="off" hidden></div>
+    <section class="next" id="next" aria-labelledby="nextT" hidden>
+      <h2 id="nextT">📅 Próximo curso (fechas aproximadas)</h2>
+      <dl>
+        <dt>Inscripciones</dt><dd id="nAbre"></dd>
+        <dt>Inicio</dt><dd id="nClases"></dd>
+        <dt>Duración</dt><dd>5 semanas</dd>
+      </dl>
+      <p id="nNota" hidden></p>
+    </section>
+    <ul class="facts">
+      <li>👨🏻‍💻 Clase grupal por Zoom</li>
+      <li>📓 10 lecciones en 5 semanas</li>
+      <li>🌱 Niveles de 1A a 4A</li>
+    </ul>
+  </header>
+
+  <div class="main">
+  <form id="f" novalidate>
+    <section class="card">
+      <label>Email *
+        <input name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" required>
+      </label>
+      <label>Tu nombre
+        <input name="nombre" maxlength="100" autocomplete="name">
+      </label>
+      <label>Tu nivel, más o menos
+        <select name="nivel">
+          <option value="">Elige un nivel (opcional)</option>
+          <option value="1A">Nivel 1A (Inicial)</option>
+          <option value="1B">Nivel 1B (Inicial)</option>
+          <option value="2A">Nivel 2A (Básico)</option>
+          <option value="2B">Nivel 2B (Básico)</option>
+          <option value="3A">Nivel 3A (Intermedio)</option>
+          <option value="3B">Nivel 3B (Intermedio)</option>
+          <option value="4A">Nivel 4A (Intermedio alto)</option>
+          <option value="No estoy segur@">No estoy segur@ de mi nivel</option>
+        </select>
+      </label>
+      <a class="testbtn" id="testLink" href="prueba.html">📝 No sabes tu nivel? Haz la prueba →</a>
+      <p class="recommended" id="recommended" hidden></p>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="agree"><input type="checkbox" name="acepto" required>
+        <span>Quiero recibir por email los avisos del Curso Regular.
+          Usaré tu email solo para esto y puedes darte de baja cuando quieras. *</span></label>
+    </section>
+
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit" class="btn" id="submitBtn">Avísame</button>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <h2>🔔 Listo!</h2>
+    <p>Te escribiré en cuanto abran las inscripciones. 감사합니다! ♥️</p>
+    <p class="hint">Te he mandado un email de confirmación a <b id="doneEmail"></b>.
+      (Si no lo ves, mira en spam o promociones.)</p>
+  </section>
+  </div>
+</main>
+
+<script src="ciclos.js"></script>
+<script>
+/* Saved by submitAviso_ in Avisos.gs. */
+const BACKEND = 'https://script.google.com/macros/s/AKfycbwExlGZVdk5X2kU5WbWs-Vau5Wlmj2tC1j1n4yxuXBtTfIqCMRtdefMOZN7ke9I3FnG/exec';
+const form = document.getElementById('f');
+const err = document.getElementById('err');
+
+function pintarProximo(hoy) {
+  const abierto = cicloAbierto(hoy);
+  const c = abierto || CICLOS.find(x => x.abre > hoy);
+  const cuenta = document.getElementById('count');
+  clearInterval(cuenta._t);
+  cuenta.hidden = true;
+  document.getElementById('next').hidden = !c;
+  if (!c) return;
+  if (!abierto) cuentaAtras(cuenta, '⏳ Las inscripciones abren en', medianoche(c.abre), () => pintarProximo(hoyEspana()));
+  const abre = document.getElementById('nAbre');
+  if (abierto) abre.innerHTML = '<a href="./">abiertas ahora! Apúntate aquí →</a>';
+  else abre.textContent = rango(c.abre, c.cierra);
+  document.getElementById('nClases').textContent = 'semana del ' + diaMes(c.inicio);
+  document.getElementById('nNota').hidden = !c.nota;
+  document.getElementById('nNota').textContent = c.nota || '';
+}
+pintarProximo(hoyEspana());
+
+/* what the student typed stays on their own device while they do the level test */
+const DRAFT = 'coreanoextra-aviso';
+try {
+  const d = JSON.parse(localStorage.getItem(DRAFT) || '{}');
+  ['email', 'nombre', 'nivel'].forEach(n => { if (d[n]) form.elements[n].value = d[n]; });
+} catch (_) {}
+const guardar = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ email: form.elements.email.value,
+  nombre: form.elements.nombre.value, nivel: form.elements.nivel.value })); } catch (_) {} };
+
+/* ?nivel=2A&prueba=10/12 comes from the level test */
+const q = new URLSearchParams(location.search), nivel = q.get('nivel') || '', nota = q.get('prueba') || '';
+const recomendado = /^\d[AB]$/.test(nivel) && [...form.elements.nivel.options].some(o => o.value === nivel);
+if (recomendado) form.elements.nivel.value = nivel;
+function pintarNivel() {
+  const r = document.getElementById('recommended');
+  r.hidden = !recomendado || form.elements.nivel.value !== nivel;
+  document.getElementById('testLink').hidden = !r.hidden;   // test already done
+  r.textContent = '✅ Según tu prueba de nivel' + (/^\d{1,2}\/\d{1,2}$/.test(nota) ? ' (' + nota + ')' : '') + ', te recomiendo el Nivel ' + nivel + '.';
+}
+pintarNivel();
+form.addEventListener('input', guardar);
+form.addEventListener('change', () => { guardar(); pintarNivel(); });
+
+function clearErrors() {
+  err.textContent = '';
+  form.querySelectorAll('.ferr').forEach(x => x.remove());
+  form.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+}
+function fail(msg, el) {
+  err.textContent = msg;
+  const fe = document.createElement('span');
+  fe.className = 'ferr'; fe.textContent = msg;
+  if (el.matches('input[type="email"]')) { el.classList.add('invalid'); el.insertAdjacentElement('afterend', fe); el.focus(); }
+  else el.closest('section').appendChild(fe);
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+form.addEventListener('change', () => { if (err.textContent) clearErrors(); });
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  clearErrors();
+  const v = n => (form.elements[n].value || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return fail('El email no es válido.', form.elements.email);
+  if (!form.elements.acepto.checked) return fail('Marca la casilla para que pueda escribirte.', form.elements.acepto);
+
+  const payload = { tipo: 'aviso', email: v('email'), nombre: v('nombre'),
+    nivel: v('nivel'), acepto: true, website: v('website') };
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  const ok = () => {
+    form.hidden = true;
+    try { localStorage.removeItem(DRAFT); } catch (_) {}
+    document.getElementById('doneEmail').textContent = payload.email;
+    document.getElementById('done').hidden = false;
+    window.scrollTo(0, 0);
+  };
+  const bad = m => {
+    btn.disabled = false; btn.textContent = 'Avísame';
+    err.textContent = (m || 'No se pudo enviar.') + ' Si el problema sigue, escríbeme por DM en Instagram.';
+  };
+  if (/^https:$/.test(location.protocol)) {
+    fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json()).then(j => j && j.ok ? ok() : bad(j && j.error))
+      .catch(() => bad('No se pudo enviar. Revisa tu conexión a internet.'));
+  } else {   // local preview: nothing is sent
+    window.__lastPayload = payload;
+    setTimeout(ok, 300);
+  }
+});
+</script>
+</body>
+</html>
